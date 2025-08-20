@@ -4,6 +4,7 @@ import ContactList from "./components/ContactList/ContactList";
 import ContactForm from "./components/ContactForm/ContactForm";
 import "./reset.css";
 import "./App.css";
+import api from "./api/contact-service";
 
 function App() {
   const CLEAR_PERSON_DATA = {
@@ -18,31 +19,57 @@ function App() {
   const [personData, setPersonData] = useState(CLEAR_PERSON_DATA);
 
   useEffect(() => {
-    const contacts = JSON.parse(localStorage.getItem("Contacts")) || [];
-    setArrContacts(contacts);
+    api
+      .get("/")
+      .then(({ data }) => {
+        if (!data) {
+          return setArrContacts([]);
+        }
+        return setArrContacts(data);
+      })
+      .catch((error) => {
+        console.log(`getting data error: ${error}`);
+      });
   }, []);
 
   function deleteContact(id) {
-    const newContacts = arrContacts.filter((contact) => contact.id !== id);
-    setArrContacts(newContacts);
-    saveToLocalStorage(newContacts);
-    setPersonData(CLEAR_PERSON_DATA);
+    api
+      .delete(`/${id}`)
+      .then(() => {
+        const newContacts = arrContacts.filter((contact) => contact.id !== id);
+        setArrContacts(newContacts);
+        setPersonData(CLEAR_PERSON_DATA);
+      })
+      .catch((error) => {
+        console.log(`delete error: ${error}`);
+      });
   }
 
   function addNewContact(contact) {
-    const contactWithID = { ...contact, id: nanoid() };
-    const newContacts = [...arrContacts, contactWithID];
-    setArrContacts(newContacts);
-    saveToLocalStorage(newContacts);
-    setPersonData(CLEAR_PERSON_DATA);
+    contact.id = nanoid();
+    api
+      .post("/", contact)
+      .then(({ data }) => {
+        setArrContacts([...arrContacts, data]);
+        setPersonData(CLEAR_PERSON_DATA);
+      })
+      .catch((error) => {
+        console.log(`add error: ${error}`);
+      });
   }
 
   function editExistingContact(contact) {
-    const newContacts = arrContacts.map((item) =>
-      item.id === contact.id ? contact : item
-    );
-    setArrContacts(newContacts);
-    saveToLocalStorage(newContacts);
+    api
+      .put(`/${contact.id}`, contact)
+      .then(({ data }) => {
+        const newContact = arrContacts.map((cont) =>
+          cont.id !== contact.id ? cont : data
+        );
+        setArrContacts(newContact);
+      })
+      .catch((error) => {
+        console.log(`edit error: ${error}`);
+      });
   }
   function saveNewArrContacts(contact) {
     if (contact.id) {
@@ -60,9 +87,6 @@ function App() {
     setPersonData(CLEAR_PERSON_DATA);
   }
 
-  function saveToLocalStorage(contacts) {
-    localStorage.setItem("Contacts", JSON.stringify(contacts));
-  }
   return (
     <article className="content-wrapper">
       <h1>Contact list</h1>

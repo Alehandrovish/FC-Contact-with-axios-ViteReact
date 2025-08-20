@@ -1,7 +1,18 @@
 {
   "contacts": [
-    { "id": 1, "name": "Alex", "lastName": "Rumin" },
-    { "id": 2, "name": "Dohn", "lastName": "Doe" },
-    { "id": 3, "name": "Jane", "lastName": "Doe" }
+    {
+      "id": "0",
+      "firstName": "Dohn",
+      "lastName": "Doe",
+      "email": "john.doe@gmail.com",
+      "phone": "+123456789"
+    },
+    {
+      "id": "1",
+      "firstName": "Jane",
+      "lastName": "Doe",
+      "email": "jane.doe@gmail.com",
+      "phone": "+123456789"
+    }
   ]
 }
