@@ -19,58 +19,51 @@ function App() {
   const [personData, setPersonData] = useState(CLEAR_PERSON_DATA);
 
   useEffect(() => {
-    api
-      .get("/")
-      .then(({ data }) => {
-        if (!data) {
-          return setArrContacts([]);
-        }
-        return setArrContacts(data);
-      })
-      .catch((error) => {
+    const getDataForLoad = async function () {
+      try {
+        const response = await api.get("/");
+        return setArrContacts(response.data);
+      } catch (error) {
         console.log(`getting data error: ${error}`);
-      });
+      }
+    };
+    getDataForLoad();
   }, []);
 
-  function deleteContact(id) {
-    api
-      .delete(`/${id}`)
-      .then(() => {
-        const newContacts = arrContacts.filter((contact) => contact.id !== id);
-        setArrContacts(newContacts);
-        setPersonData(CLEAR_PERSON_DATA);
-      })
-      .catch((error) => {
-        console.log(`delete error: ${error}`);
-      });
+  async function deleteContact(id) {
+    try {
+      await api.delete(`/${id}`);
+      const newContacts = arrContacts.filter((contact) => contact.id !== id);
+      setArrContacts(newContacts);
+      setPersonData(CLEAR_PERSON_DATA);
+    } catch (error) {
+      console.log(`delete error: ${error}`);
+    }
   }
 
-  function addNewContact(contact) {
-    contact.id = nanoid();
-    api
-      .post("/", contact)
-      .then(({ data }) => {
-        setArrContacts([...arrContacts, data]);
-        setPersonData(CLEAR_PERSON_DATA);
-      })
-      .catch((error) => {
-        console.log(`add error: ${error}`);
-      });
+  async function addNewContact(contact) {
+    try {
+      contact.id = nanoid();
+      const response = await api.post("/", contact);
+      setArrContacts([...arrContacts, response.data]);
+      setPersonData(CLEAR_PERSON_DATA);
+    } catch (error) {
+      console.log(`add error: ${error}`);
+    }
   }
 
-  function editExistingContact(contact) {
-    api
-      .put(`/${contact.id}`, contact)
-      .then(({ data }) => {
-        const newContact = arrContacts.map((cont) =>
-          cont.id !== contact.id ? cont : data
-        );
-        setArrContacts(newContact);
-      })
-      .catch((error) => {
-        console.log(`edit error: ${error}`);
-      });
+  async function editExistingContact(contact) {
+    try {
+      const response = await api.put(`/${contact.id}`, contact);
+      const newContact = arrContacts.map((cont) =>
+        cont.id !== contact.id ? cont : response.data
+      );
+      setArrContacts(newContact);
+    } catch (error) {
+      console.log(`edit error: ${error}`);
+    }
   }
+
   function saveNewArrContacts(contact) {
     if (contact.id) {
       editExistingContact(contact);
